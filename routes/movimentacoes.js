@@ -25,7 +25,7 @@ function idValido(value) {
     return Number.isInteger(num) && num > 0 ? num : null;
 }
 
-// GET /api/transferencias → Lista transferências (pode ser filtrado por mês e ano)
+// GET /api/movimentacoes/transferencias → Lista transferências (pode ser filtrado por mês e ano)
 router.get("/transferencias", (req, res) => {
     const mesRaw = req.query.mes;
     const anoRaw = req.query.ano;
@@ -80,41 +80,19 @@ router.get("/transferencias", (req, res) => {
     }
 });
 
-// GET /api/ganhos → Lista todos os ganhos
-// GET /api/gastos → Lista todos os gastos
+// GET /api/movimentacoes/ganhos → Lista todos os ganhos
+// GET /api/movimentacoes/gastos → Lista todos os gastos
 
-// POST /api/transferencias → Cria nova transferência
-// POST /api/ganhos → Cria novo ganho
-// POST /api/gastos → Cria novo gasto
+// POST /api/movimentacoes/transferencias → Cria nova transferência
+// POST /api/movimentacoes/ganhos → Cria novo ganho
+// POST /api/movimentacoes/gastos → Cria novo gasto
 
-// PUT /api/transferencias → Altera transferência
-// PUT /api/ganhos → Altera ganho
-// PUT /api/gastos → Altera gasto
+// PUT /api/movimentacoes/transferencias → Altera transferência
+// PUT /api/movimentacoes/ganhos → Altera ganho
+// PUT /api/movimentacoes/gastos → Altera gasto
 
-// DELETE /api/transferencias → Apaga transferência
-// DELETE /api/ganhos → Apaga ganho
-// DELETE /api/gastos → Apaga gasto
+// DELETE /api/movimentacoes/transferencias → Apaga transferência
+// DELETE /api/movimentacoes/ganhos → Apaga ganho
+// DELETE /api/movimentacoes/gastos → Apaga gasto
 
 module.exports = router;
-
-/************** MODELO GET *******************
-
-router.get("/", (req, res) => {
-    try {
-        const rows = db.prepare(`
-            SELECT
-            FROM
-            INNER JOIN
-            INNER JOIN
-            INNER JOIN
-            INNER JOIN
-            ORDER BY
-        `).all();
-        res.json(rows);
-    } catch (err) {
-        console.error("", err);
-        res.status(500).json({ erro: "" });
-    }
-});
-
-**********************************************/
