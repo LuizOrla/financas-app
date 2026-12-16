@@ -31,9 +31,82 @@ function idValido(value) {
 }
 
 // GET /api/categorias/ganhos → Lista categorias de ganhos
+router.get("/ganhos", (req, res) => {
+    try {
+        const rows = db.prepare(`
+            SELECT 
+                cg.id, 
+                cg.nome,
+                dg.id AS div_gastos_id,
+                dg.nome AS div_gastos
+            FROM categoria_ganho cg 
+            LEFT JOIN divisao_gastos dg ON dg.id = cg.id_divisao_gastos 
+            ORDER BY cg.nome ASC, dg.id ASC`
+        ).all();
+        res.json(rows);
+    } catch (err) {
+        console.error("Erro ao listar categorias de ganhos: ", err);
+        res.status(500).json({ erro: "Erro ao buscar categorias." });
+    }
+});
+
 // GET /api/categorias/gastos → Lista categorias de gastos
+router.get("/gastos", (req, res) => {
+    try {
+        const rows = db.prepare(`
+            SELECT 
+                cg.id, 
+                cg.nome,
+                dg.id AS div_gastos_id,
+                dg.nome AS div_gastos
+            FROM categoria_gasto cg 
+            LEFT JOIN divisao_gastos dg ON dg.id = cg.id_divisao_gastos 
+            ORDER BY cg.nome ASC, dg.id ASC`
+        ).all();
+        res.json(rows);
+    } catch (err) {
+        console.error("Erro ao listar categorias de ganhos: ", err);
+        res.status(500).json({ erro: "Erro ao buscar categorias." });
+    }
+});
+
 // GET /api/categorias/ganhos/sub → Lista subcategorias de ganhos
+router.get("/ganhos/sub", (req, res) => {
+    try {
+        const rows = db.prepare(`
+            SELECT
+                sg.id,
+                sg.nome,
+                cg.id AS id_cat_ganho,
+                cg.nome AS nome_cat_ganho
+            FROM subcategoria_ganho sg
+            INNER JOIN categoria_ganho cg ON cg.id = sg.id_categoria_ganho
+            ORDER BY sg.nome ASC, sg.id ASC
+        `).all();
+        res.json(rows);
+    } catch (err) {
+        console.error("Erro ao listar subcategoria de ganhos", err);
+        res.status(500).json({ erro: "Erro ao buscar subcategoria." });
+    }
+});
+
 // GET /api/categorias/gastos/sub → Lista subcategorias de gastos
+router.get("/gstoss/sub", (req, res) => {
+    try {
+        const rows = db.prepare(`
+            SELECT
+
+            FROM
+            LEFT JOIN
+            ORDER BY
+        `).all();
+        res.json(rows);
+    } catch (err) {
+        console.error("Erro ao listar subcategoria de gastos", err);
+        res.status().json({ erro: "Erro ao buscar subcategoria." });
+    }
+});
+
 // GET /api/categorias/divisoes → Lista divisões de gastos
 router.get("/divisoes", (req, res) => {
     try {
@@ -43,7 +116,7 @@ router.get("/divisoes", (req, res) => {
         res.json(rows);
     } catch (err) {
         console.error("Erro ao listar usuários: ", err);
-        res.status(500);json({ erro: "Erro ao buscar divisões."});
+        res.status(500).json({ erro: "Erro ao buscar divisões."});
     }
 });
 
