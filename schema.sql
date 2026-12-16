@@ -77,8 +77,8 @@ CREATE TABLE IF NOT EXISTS cartao_credito (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
     credito_centavos INTEGER NOT NULL DEFAULT 0,
-    fechamento_dia TEXT NOT NULL,
-    vencimento_dia TEXT NOT NULL,
+    fechamento_dia INTEGER NOT NULL,
+    vencimento_dia INTEGER NOT NULL,
 
     id_usuario INTEGER NOT NULL,
     id_conta INTEGER NOT NULL,
