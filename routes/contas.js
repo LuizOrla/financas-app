@@ -91,6 +91,25 @@ router.get("/cartoes", (req, res) => {
 
 // POST /api/contas → Cria nova conta
 // POST /api/contas/tipos → Cria novo tipo de conta
+router.post("/tipos", (req, res) => {
+    const nome = String(req.body.nome || "").trim();
+    if (!nome) {
+        return res.status(400).json({ erro: "O campo 'nome' é obrigatório." });
+    }
+    try {
+        const info = db.prepare(`
+                INSERT INTO tipo_conta (nome) VALUES (?)
+            `).run(nome);
+        res.status(201).json({
+            id: info.lastInsertRowid,
+            nome
+        });
+    } catch (err) {
+        console.error("Erro ao criar tipo de conta: ", err);
+        res.status(500).json({ erro: "Erro ao cadastrar tipo de conta."});
+    }
+});
+
 // POST /api/contas/cartoes → Cria novo cartão
 
 // PUT /api/contas → Altera conta
