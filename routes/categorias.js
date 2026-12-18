@@ -125,6 +125,24 @@ router.get("/divisoes", (req, res) => {
 // POST /api/categorias/ganhos/sub → Cria nova subcategoria de ganhos
 // POST /api/categorias/gastos/sub → Cria nova subcategoria de gastos
 // POST /api/categorias/divisoes → Cria nova divisão de gastos
+router.post("/divisoes", (req, res) => {
+    const nome = String(req.body.nome || "").trim();
+    if (!nome) {
+        return res.status(400).json({ erro: "O campo nome é obrigatório." });
+    }
+    try {
+        const info = db.prepare(`
+                INSERT INTO divisao_gastos (nome) VALUES (?)
+            `).run(nome);
+        res.status(201).json({
+            id: info.lastInsertRowid,
+            nome
+        });
+    } catch (err) {
+        console.error("Erro ao criar divisão de gastos: ", err);
+        res.status(500).json({ erro: "Erro ao cadastrar divisão de gastos." });
+    }
+});
 
 // PUT /api/categorias/ganhos → Altera categoria de ganhos
 // PUT /api/categorias/gastos → Altera categoria de gastos
