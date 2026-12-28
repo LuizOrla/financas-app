@@ -34,14 +34,9 @@ function idValido(value) {
 router.get("/ganhos", (req, res) => {
     try {
         const rows = db.prepare(`
-            SELECT 
-                cg.id, 
-                cg.nome,
-                dg.id AS div_gastos_id,
-                dg.nome AS div_gastos
-            FROM categoria_ganho cg 
-            LEFT JOIN divisao_gastos dg ON dg.id = cg.id_divisao_gastos 
-            ORDER BY cg.nome ASC, dg.id ASC`
+            SELECT id, nome, divisao_ganhos
+            FROM categoria_ganho
+            ORDER BY nome ASC`
         ).all();
         res.json(rows);
     } catch (err) {
@@ -54,18 +49,13 @@ router.get("/ganhos", (req, res) => {
 router.get("/gastos", (req, res) => {
     try {
         const rows = db.prepare(`
-            SELECT 
-                cg.id, 
-                cg.nome,
-                dg.id AS div_gastos_id,
-                dg.nome AS div_gastos
-            FROM categoria_gasto cg 
-            LEFT JOIN divisao_gastos dg ON dg.id = cg.id_divisao_gastos 
-            ORDER BY cg.nome ASC, dg.id ASC`
+            SELECT id, nome, divisao_gastos
+            FROM categoria_gasto
+            ORDER BY nome ASC`
         ).all();
         res.json(rows);
     } catch (err) {
-        console.error("Erro ao listar categorias de ganhos: ", err);
+        console.error("Erro ao listar categorias de gastos: ", err);
         res.status(500).json({ erro: "Erro ao buscar categorias." });
     }
 });
@@ -91,7 +81,7 @@ router.get("/ganhos/sub", (req, res) => {
 });
 
 // GET /api/categorias/gastos/sub → Lista subcategorias de gastos
-router.get("/gstoss/sub", (req, res) => {
+router.get("/gastos/sub", (req, res) => {
     try {
         const rows = db.prepare(`
             SELECT
@@ -121,6 +111,49 @@ router.get("/divisoes", (req, res) => {
 });
 
 // POST /api/categorias/ganhos → Cria nova categoria de ganhos
+router.post("/ganhos", (req, res) => {
+    const nome = String(req.body.nome || "").trim();
+    const divisaoRaw = req.body.divisao_gastos ?? req.body.id_divisao_gastos;
+
+    if (!nome) {
+        return res.status(400).json({ erro: "O campo 'nome' é obrigatório." });
+    }
+
+    let divisaoGastos = null;
+    const temDivisao =
+        divisaoRaw !== undefined &&
+        divisaoRaw !== null &&
+        String(divisaoRaw).trim() !== "";
+
+    if (temDivisao) {
+        const valor = Number(divisaoRaw);
+        if (!Number.isInteger(valor) || ![0, 1, 2].includes(valor)) {
+            return res.status(400).json({
+                erro: "Valor de divisão inválido (use 0, 1 ou 2)."
+            });
+        }
+        divisaoGastos = valor;
+    }
+
+    try {
+        const info = db.prepare(`
+            INSERT INTO categoria_ganho (nome, divisao_gastos)
+            VALUES (?, ?)
+        `).run(nome, divisaoGastos);
+
+        res.status(201).json({
+            id: info.lastInsertRowid,
+            nome,
+            divisao_gastos: divisaoGastos
+        });
+    } catch (err) {
+        if (err.code?.startsWith("SQLITE_CONSTRAINT")) {
+            return res.status(409).json({ erro: "Conflito ao cadastrar categoria de ganhos." });
+        }
+        console.error("Erro ao criar categoria de ganhos:", err);
+        res.status(500).json({ erro: "Erro ao cadastrar categoria de ganhos." });
+    }
+});
 // POST /api/categorias/gastos → Cria nova categoria de gastos
 // POST /api/categorias/ganhos/sub → Cria nova subcategoria de ganhos
 // POST /api/categorias/gastos/sub → Cria nova subcategoria de gastos
