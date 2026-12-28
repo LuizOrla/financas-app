@@ -20,25 +20,18 @@ CREATE TABLE IF NOT EXISTS divisao_gastos (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
     calculo TEXT NOT NULL);
-
-/* =============== Tabelas com 1 Pai =============== */
 CREATE TABLE IF NOT EXISTS categoria_ganho (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
-    id_divisao_gastos INTEGER NOT NULL,
-    
-    CONSTRAINT fk_divisao_gastos_categoria_ganho
-    FOREIGN KEY (id_divisao_gastos)
-    REFERENCES divisao_gastos(id));
+    divisao_gastos INTEGER NOT NULL DEFAULT 0
+    CHECK (divisao_gastos IN (0, 1, 2)));
 CREATE TABLE IF NOT EXISTS categoria_gasto (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
-    id_divisao_gastos INTEGER NOT NULL,
-    
-    CONSTRAINT fk_divisao_gastos_categoria_gasto
-    FOREIGN KEY (id_divisao_gastos)
-    REFERENCES divisao_gastos(id));
+    divisao_gastos INTEGER NOT NULL DEFAULT 0
+    CHECK (divisao_gastos IN (0, 1, 2)));
 
+/* =============== Tabelas com 1 Pai =============== */
 CREATE TABLE IF NOT EXISTS subcategoria_ganho (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
